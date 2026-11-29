@@ -1,6 +1,10 @@
 # Driveway Gate Motor Disengaging Mechanism (Mark 3 — Manual Screw + €0.05 Coin)
 
+[![Open in 3D Viewer](https://img.shields.io/badge/3D_Viewer-OpenSCAD_WASM-blue?logo=openscad)](https://hugojacob.github.io/openscad-viewer/?repo=hugojacob/gate_release_mechanism&file=gate_release_mechanism.scad)
+
 Parametric 3D-printable PETG replacement for a broken sliding driveway gate motor manual-release (clutch disengaging) mechanism, modeled in **OpenSCAD 2021.01** for a **Bambu Lab P1S (0.4 mm nozzle, PETG, 100% support-free)**.
+
+**[Interact & Customize in 3D (Browser WebAssembly)](https://hugojacob.github.io/openscad-viewer/?repo=hugojacob/gate_release_mechanism&file=gate_release_mechanism.scad)**
 
 ![Closed & Covered Assembly](preview_assembly_closed.png)
 ![Disengaged (Screwed In) Assembly](preview_assembly_open.png)
