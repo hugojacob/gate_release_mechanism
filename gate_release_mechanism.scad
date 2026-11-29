@@ -5,14 +5,14 @@
 // Compatible with OpenSCAD 2021.01
 //
 // Features:
-//  - Pure axial M32x5 45-deg trapezoidal hand screw centered directly on the
-//    motor clutch pin (31.0, 0.0) -> ZERO sideways force, effortless turning,
-//    and infinite hands-free self-locking at any depth!
+//  - Pure axial M34x6 asymmetric buttress hand screw (42-deg load / 22-deg back
+//    flank) centered directly on the motor clutch pin (31.0, 0.0) -> ZERO sideways
+//    force, effortless turning, and infinite hands-free self-locking at any depth!
 //  - Recessed glue pocket in screw tip for a 5-cent Euro coin (€0.05, 21.25 mm
 //    dia x 1.67 mm copper-plated steel) -> 100% metal-to-metal contact with
 //    the steel clutch pin (zero PETG wear or galling!)
-//  - Ergonomic 54 mm 6-lobe scalloped hand knob with built-in hard depth stop
-//    at Z_coin = -26.0 mm (25.0 mm full push without crashing motor bearing!)
+//  - Ergonomic 56 mm 3-wing tri-lobe hand knob with built-in hard depth stop
+//    at Z_coin = -11.0 mm (10.0 mm max push without crashing motor bearing!)
 //  - Large 16.0 mm x 7.5 mm deep counterbores for M5 washers (up to 15 mm OD)
 //  - Full-depth rounded dome weather cover (weather_cover.stl) sealing down
 //    to Z = 0 against the motor plate, enclosing all 3 mounting screws and
@@ -76,7 +76,7 @@ retract_clearance = 1.5;
 //  - Back flank:         22 deg from horizontal (+Z_print on BOTH parts -> 0 deg overhang!)
 //  - 2.40 mm deep tooth (2.05 mm radial overlap/side -> 2.23x bearing area vs standard M32x5!)
 thread_od = 34.0;           // Major diameter (6.0 mm radial clearance inside 46 mm motor bore!)
-thread_pitch = 6.0;         // 6.0 mm/turn -> ~4.4 turns full stroke, 3.4 deg lead (100% self-locking!)
+thread_pitch = 6.0;         // 6.0 mm/turn -> ~1.92 turns full stroke (11.5 mm travel), 3.4 deg lead (100% self-locking!)
 thread_depth = 2.40;        // Deep heavy-duty tooth -> 29.2 mm solid core dia (3.78 mm wall around coin!)
 thread_load_angle = 42.0;   // Load-bearing flank angle from horizontal (deg)
 thread_back_angle = 22.0;   // Non-load-bearing flank angle from horizontal (deg, 0-overhang!)
@@ -141,8 +141,8 @@ cover_outer_z = cover_inner_z + 4.5;       // 55.0 mm sleek compact weatherproof
 staple_x_center = 85.0;
 staple_x0 = staple_x_center - padlock_staple_t / 2; // 81.5 mm
 staple_x1 = staple_x_center + padlock_staple_t / 2; // 88.5 mm
-staple_z_hole = cover_outer_z + 6.0;                // 65.0 mm (padlock hangs cleanly above 59 mm cover!)
-staple_z_top  = staple_z_hole + padlock_hole_d / 2 + 4.5; // 73.25 mm
+staple_z_hole = cover_outer_z + 6.0;                // 61.0 mm (padlock hangs cleanly above 55 mm cover!)
+staple_z_top  = staple_z_hole + padlock_hole_d / 2 + 4.5; // 69.25 mm
 
 // ============================================================================
 // Helper Primitives (Support-Free Printing & Precision 45-Deg Threads)
@@ -263,14 +263,14 @@ module buttress_thread(d_maj, pitch, depth, h, internal = false, clr = 0.35, fn_
                     p11 = (j + 1) * fn_ang + i2
                 )
                 each [
-                    [p00, p10, p11],
-                    [p00, p11, p01]
+                    [p00, p11, p10],
+                    [p00, p01, p11]
                 ]
     ];
     bot_faces = [
         for (i = [0 : fn_ang - 1])
             let(i2 = (i + 1) % fn_ang)
-            [bot_center_idx, i2, i]
+            [bot_center_idx, i, i2]
     ];
     top_faces = [
         for (i = [0 : fn_ang - 1])
@@ -278,7 +278,7 @@ module buttress_thread(d_maj, pitch, depth, h, internal = false, clr = 0.35, fn_
                 i2 = (i + 1) % fn_ang,
                 base = n_z * fn_ang
             )
-            [top_center_idx, base + i, base + i2]
+            [top_center_idx, base + i2, base + i]
     ];
 
     polyhedron(points = pts, faces = concat(side_faces, bot_faces, top_faces), convexity = 10);
@@ -405,11 +405,11 @@ module housing() {
 // ============================================================================
 // PART 2: ERGONOMIC MANUAL RELEASE SCREW + 5-CENT EURO COIN (€0.05) POCKET
 // ============================================================================
-// Prints 100% KNOB-DOWN on Z_print = 0 (ZERO supports, ZERO overhangs > 45 deg!):
-//  - Z_print = 0 .. knob_h (11.5 mm): Sculpted 6-lobe 54 mm scalloped hand knob
-//  - Z_print = 11.5 .. 13.0 mm:       Flat hard-stop collar + 45-deg shaft fillet
-//  - Z_print = 11.5 .. 51.83 mm:      M32x5 45-deg trapezoidal thread
-//  - Z_print = 50.33 .. 51.83 mm:     45-deg nose bevel + FACE-UP €0.05 coin pocket!
+// Prints 100% KNOB-DOWN on Z_print = 0 (ZERO supports, ZERO overhangs > 48 deg!):
+//  - Z_print = 0 .. knob_h (13.0 mm): Sculpted 3-wing tri-lobe 56 mm hand knob
+//  - Z_print = 12.9 .. 14.9 mm:       Flat hard-stop collar + 45-deg transition fillet
+//  - Z_print = 13.0 .. 46.33 mm:      M34x6 asymmetric buttress thread (33.33 mm shaft)
+//  - Z_print = 44.83 .. 46.33 mm:     45-deg nose bevel + FACE-UP €0.05 coin pocket!
 module knob_2d() {
     r_outer = knob_od / 2; // 28.0 mm
     // High-torque industrial 3-wing tri-lobe ergonomic hand knob (min waist R=22.5 mm -> full stop collar!)
@@ -426,7 +426,7 @@ module knob_2d() {
 }
 
 module release_screw_printable() {
-    total_h = knob_h + screw_shaft_len; // 61.33 mm total height
+    total_h = knob_h + screw_shaft_len; // 46.33 mm total height
     pocket_d = coin_d + 2 * coin_clr;   // 21.65 mm ID for 21.25 mm €0.05 coin
     nose_chamfer = 2.6;
 
@@ -493,7 +493,7 @@ module release_screw_printable() {
         }
 
         // D. Crisp 45-Deg V-Groove Turn-Index Ring & Marker on Flat Knob Face (Z_print = 0)
-        //    Lets you easily count the ~5 turns visually with zero overhangs!
+        //    Lets you easily count the ~1.9 turns visually with zero overhangs!
         translate([0, 0, 0])
             rotate_extrude(convexity = 4)
                 translate([14.0, 0, 0])
@@ -535,7 +535,7 @@ module weather_cover_clean() {
     cov_slot_x = padlock_staple_t + 1.0; // 8.0 mm
     cov_slot_y = padlock_staple_w + 1.0; // 18.0 mm
     dome_steps = 10;                     // Smooth 10-band rounded dome (<= 45 deg overhang!)
-    z_dome_start = cover_outer_z - cover_dome_r; // 52.5 mm
+    z_dome_start = cover_outer_z - cover_dome_r; // 48.5 mm
 
     difference() {
         union() {
@@ -642,7 +642,7 @@ module weather_cover_printable() {
 }
 
 // ============================================================================
-// MOTOR REFERENCE GEOMETRY (Visual Verification Only — Never Exported in STL)
+// MOTOR REFERENCE GEOMETRY (Assembly Visual Ref Only — Never in Part/Plate STLs)
 // ============================================================================
 module motor_reference(travel = 0.0) {
     z_coin_face = z_coin_retracted - travel;

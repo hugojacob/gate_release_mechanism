@@ -1,4 +1,5 @@
 .DS_Store
+.vscode/
 *.scad.bak
 *.scad~
 *.stl
